@@ -1,4 +1,4 @@
-# Red green Christmas nails — step-by-step reel (~23s, 9:16)
+# Red green Christmas nails — step-by-step reel (~26s, 9:16)
 # Source: Google Drive folder "Red grean Christmas Nails"
 # Fetch footage:  bash projects/red-green-christmas/fetch.sh
 # Render:         python3 factory/render.py projects/red-green-christmas/edit.yaml
@@ -7,17 +7,17 @@ source_dir: sources
 fps: 30
 
 segments:
-  - note: hook — finished glow, straight away
+  - note: hook — finished glow + inspo cards + title
     clip: IMG_0624.mov
     start: 0.0
-    end: 2.6
-    zoom: 1.06
+    end: 2.8
+    zoom: 1.04
+    images:
+      - {file: assets/inspo_ornaments.jpg, x: 90, y: 510, w: 320, from: 0.15}
+      - {file: assets/inspo_holly.jpg, x: 560, y: 1230, w: 420, from: 0.45, slide: -60}
     text:
-      - style: hook
-        text: "Red + green =\nChristmas in one nail"
-      - style: sub
-        text: "Step by step ↓"
-        from: 0.8
+      - {style: title, text: "THE PRETTIEST"}
+      - {style: accent, text: "Christmas Nails"}
 
   - note: step 1 prep
     clip: IMG_0620.mov
@@ -25,7 +25,7 @@ segments:
     end: 35.8
     text:
       - {style: label, text: "Step 1"}
-      - {style: step, text: "Prep the natural nail"}
+      - {style: step, y: 330, text: "Prep the natural nail"}
 
   - note: step 2 red gel (application)
     clip: IMG_0620.mov
@@ -39,56 +39,63 @@ segments:
   - note: step 2 red gel (glossy result)
     clip: IMG_0620.mov
     start: 46.5
-    end: 49.0
+    end: 48.5
     text:
       - {style: label, text: "Step 2"}
       - {style: step, text: "Paint a deep red gel"}
 
-  - note: step 3 cure
+  - note: step 3 cat-eye gel on top
+    clip: IMG_0622.mov
+    start: 3.5
+    end: 8.0
+    speed: 1.5
+    text:
+      - {style: label, text: "Step 3"}
+      - {style: step, text: "Brush on cat-eye gel"}
+
+  - note: step 4 magnet
+    clip: IMG_0622.mov
+    start: 44.5
+    end: 50.5
+    speed: 2.0
+    text:
+      - {style: label, text: "Step 4"}
+      - {style: step, text: "Pull the glow\nwith a magnet"}
+
+  - note: step 5 cure
     clip: IMG_0623.mov
     start: 1.0
     end: 7.0
     speed: 2.0
     text:
-      - {style: label, text: "Step 3"}
+      - {style: label, text: "Step 5"}
       - {style: step, text: "Cure under the LED lamp"}
 
-  - note: step 4 e-file clean-up
+  - note: step 6 e-file clean-up
     clip: IMG_0624.mov
     start: 8.0
     end: 12.0
     speed: 1.5
     text:
-      - {style: label, text: "Step 4"}
+      - {style: label, text: "Step 6"}
       - {style: step, text: "Clean up the cuticle line"}
 
-  - note: step 5 refine with file
+  - note: step 7 refine with file
     clip: IMG_0625.mov
     start: 1.0
     end: 5.0
     speed: 1.5
     text:
-      - {style: label, text: "Step 5"}
+      - {style: label, text: "Step 7"}
       - {style: step, text: "Refine with a file"}
 
-  - note: reveal
-    clip: IMG_0624.mov
-    start: 2.6
-    end: 4.3
-    text:
-      - style: step
-        text: "Red base,\ngreen cat-eye glow"
-
-  - note: slow-mo glow + CTA (loops back into the hook)
-    clip: IMG_0624.mov
-    start: 0.0
-    end: 2.6
+  - note: result (IMG_0622 2s-4s) + CTA
+    clip: IMG_0622.mov
+    start: 2.0
+    end: 4.0
     speed: 0.8
-    zoom: 1.06
+    fade_out: 0.25
     text:
-      - style: step
-        text: "Red base,\ngreen cat-eye glow"
-        to: 1.0
-      - style: cta
-        text: "Save this for your December set"
-        from: 0.6
+      - {style: title, text: "THE RESULT"}
+      - {style: accent, text: "Red with a green glow"}
+      - {style: cta, text: "Save this for your December set", from: 0.4}

@@ -10,9 +10,11 @@ Turns raw nail-salon footage into 9:16 step-by-step reels (15–30s) with a hook
 
 ## Edit file
 Each segment: `clip`, `start`, `end` (seconds in the source), optional `speed`, `zoom`, `fade_out`,
-and `text` overlays with a `style`: `hook`, `label` ("Step 1" pill), `step`, `sub`, `cta`.
+`text` overlays with a `style`: `title` (Montserrat caps), `accent` (yellow Open Sans italic), `label` ("Step 1"), `step`, `sub`, `cta`,
+and `images` (inspo cards: `file`, `x`, `y`, `w`, `from`, `slide`) that slide in over the clip.
+Fonts (Montserrat, Open Sans, SIL OFL) live in `factory/fonts/`. Inspo images go in `projects/<name>/assets/`.
 Use `\n` for a line break and `from`/`to` (seconds within the segment) to time a text.
 
 ## Formula
-Hook (finished result, 0–2.5s) → steps 1…n (1.5–3s each, sped up) → reveal → CTA, ending on a shot that loops into the hook.
+Hook (finished result + 2 inspo cards + "THE PRETTIEST / … Nails" title, 0–3s) → steps 1…n (1.5–3s each, sped up) → reveal → CTA, ending on a shot that loops into the hook.
 Videos are exported with a silent audio track; add trending audio in Instagram/TikTok.

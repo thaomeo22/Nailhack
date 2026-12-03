@@ -16,16 +16,22 @@ import tempfile
 
 import yaml
 
-FONT_BOLD = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
-FONT_SEMI = "/usr/share/fonts/opentype/inter/Inter-SemiBold.otf"
+FONTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts")
+MONT_XB = os.path.join(FONTS, "Montserrat-ExtraBold.ttf")
+MONT_B = os.path.join(FONTS, "Montserrat-Bold.ttf")
+OPEN_SBI = os.path.join(FONTS, "OpenSans-SemiboldItalic.ttf")
+OPEN_SB = os.path.join(FONTS, "OpenSans-Semibold.ttf")
+YELLOW = "0xFFD23F"
 
-# Text styles. Sizes are for a 1080-wide frame; y is the top of the first line.
+# Text styles (white/yellow text with a soft shadow, no boxes).
+# Sizes are for a 1080-wide frame; y is the top of the first line.
 STYLES = {
-    "hook":  {"font": FONT_BOLD, "size": 78, "y": 470, "box": "black@0.55", "pad": 26, "gap": 18},
-    "label": {"font": FONT_SEMI, "size": 46, "y": 250, "box": "0xB3122E@0.92", "pad": 16, "gap": 10},
-    "step":  {"font": FONT_BOLD, "size": 62, "y": 330, "box": "black@0.55", "pad": 20, "gap": 14},
-    "sub":   {"font": FONT_SEMI, "size": 44, "y": 1380, "box": "black@0.5", "pad": 16, "gap": 12},
-    "cta":   {"font": FONT_BOLD, "size": 56, "y": 1380, "box": "0x1F6B3A@0.92", "pad": 20, "gap": 14},
+    "title":  {"font": MONT_XB, "size": 76, "y": 300, "color": "white", "gap": 14},
+    "accent": {"font": OPEN_SBI, "size": 84, "y": 392, "color": YELLOW, "gap": 14},
+    "label":  {"font": OPEN_SBI, "size": 54, "y": 250, "color": YELLOW, "gap": 10},
+    "step":   {"font": MONT_XB, "size": 64, "y": 330, "color": "white", "gap": 14},
+    "sub":    {"font": OPEN_SB, "size": 46, "y": 1400, "color": "white", "gap": 12},
+    "cta":    {"font": MONT_B, "size": 54, "y": 1400, "color": "white", "gap": 14},
 }
 
 
@@ -34,13 +40,13 @@ def drawtext_filters(overlays, seg_dur, scale, tmpdir, idx):
     out = []
     for j, ov in enumerate(overlays or []):
         st = dict(STYLES[ov.get("style", "step")])
-        st.update({k: v for k, v in ov.items() if k in ("size", "y")})
+        st.update({k: v for k, v in ov.items() if k in ("size", "y", "color")})
         t0 = ov.get("from", 0)
         t1 = ov.get("to", seg_dur)
         lines = str(ov["text"]).split("\n")
         size = int(st["size"] * scale)
-        pad = int(st["pad"] * scale)
-        line_h = size + 2 * pad + int(st["gap"] * scale)
+        line_h = int(size * 1.18) + int(st["gap"] * scale)
+        sh = max(1, int(4 * scale))
         y0 = int(st["y"] * scale)
         for k, line in enumerate(lines):
             path = os.path.join(tmpdir, f"t{idx}_{j}_{k}.txt")
@@ -51,14 +57,14 @@ def drawtext_filters(overlays, seg_dur, scale, tmpdir, idx):
                      f"if(gt(t,{t1}-{fade}),({t1}-t)/{fade},1))")
             out.append(
                 f"drawtext=fontfile={st['font']}:textfile={path}:fontsize={size}:"
-                f"fontcolor=white:box=1:boxcolor={st['box']}:boxborderw={pad}:"
+                f"fontcolor={st['color']}:shadowcolor=black@0.6:shadowx={sh}:shadowy={sh}:borderw={max(1, sh // 2 + 1)}:bordercolor=black@0.45:"
                 f"x=(w-text_w)/2:y={y0 + k * line_h}:"
                 f"enable='between(t,{t0},{t1})':alpha='{alpha}'"
             )
     return out
 
 
-def render_segment(seg, src_dir, out_path, w, h, fps, tmpdir, idx):
+def render_segment(seg, src_dir, base_dir, out_path, w, h, fps, tmpdir, idx):
     src = os.path.join(src_dir, seg["clip"])
     start, end = float(seg["start"]), float(seg["end"])
     speed = float(seg.get("speed", 1.0))
@@ -72,17 +78,35 @@ def render_segment(seg, src_dir, out_path, w, h, fps, tmpdir, idx):
         f"fps={fps}",
         "eq=saturation=1.08:contrast=1.03",
     ]
-    vf += drawtext_filters(seg.get("text"), dur, scale, tmpdir, idx)
+    inputs = ["-ss", str(start), "-t", str(end - start), "-i", src,
+              "-f", "lavfi", "-t", f"{dur:.3f}", "-i", "anullsrc=r=48000:cl=stereo"]
+    graph = [f"[0:v]{','.join(vf)}[v0]"]
+    last = "v0"
+    # Image cards (inspo photos): file, x, y, w (1080-frame px), from, to.
+    for j, im in enumerate(seg.get("images") or []):
+        path = im["file"] if os.path.isabs(im["file"]) else os.path.join(base_dir, im["file"])
+        inputs += ["-loop", "1", "-t", f"{dur:.3f}", "-i", path]
+        n = 2 + j
+        t0 = float(im.get("from", 0)); t1 = float(im.get("to", dur))
+        iw = int(im["w"] * scale) // 2 * 2
+        x0, y0 = int(im["x"] * scale), int(im["y"] * scale)
+        slide = int(im.get("slide", 60) * scale)
+        graph.append(f"[{n}:v]scale={iw}:-2,format=rgba,fps={fps},"
+                     f"fade=t=in:st={t0}:d=0.35:alpha=1[i{j}]")
+        xexpr = f"{x0}-{slide}*(1-min(1,max(0,(t-{t0})/0.35)))"
+        graph.append(f"[{last}][i{j}]overlay=x='{xexpr}':y={y0}:"
+                     f"enable='between(t,{t0},{t1})':eval=frame[v{j + 1}]")
+        last = f"v{j + 1}"
+    post = drawtext_filters(seg.get("text"), dur, scale, tmpdir, idx)
     if seg.get("fade_in"):
-        vf.append(f"fade=t=in:st=0:d={seg['fade_in']}")
+        post.append(f"fade=t=in:st=0:d={seg['fade_in']}")
     if seg.get("fade_out"):
-        vf.append(f"fade=t=out:st={dur - seg['fade_out']:.3f}:d={seg['fade_out']}")
+        post.append(f"fade=t=out:st={dur - seg['fade_out']:.3f}:d={seg['fade_out']}")
+    graph.append(f"[{last}]{','.join(post) if post else 'null'}[vout]")
     cmd = [
-        "ffmpeg", "-v", "error", "-y",
-        "-ss", str(start), "-t", str(end - start), "-i", src,
-        "-f", "lavfi", "-t", f"{dur:.3f}", "-i", "anullsrc=r=48000:cl=stereo",
-        "-map", "0:v:0", "-map", "1:a:0",
-        "-vf", ",".join(vf),
+        "ffmpeg", "-v", "error", "-y", *inputs,
+        "-filter_complex", ";".join(graph),
+        "-map", "[vout]", "-map", "1:a:0",
         "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "128k", "-shortest",
         out_path,
@@ -112,7 +136,7 @@ def main():
         parts, total = [], 0.0
         for i, seg in enumerate(edit["segments"]):
             p = os.path.join(tmp, f"seg{i:02d}.mp4")
-            total += render_segment(seg, src_dir, p, w, h, fps, tmp, i)
+            total += render_segment(seg, src_dir, base, p, w, h, fps, tmp, i)
             parts.append(p)
             print(f"  segment {i + 1}/{len(edit['segments'])}: {seg.get('note', seg['clip'])}")
         lst = os.path.join(tmp, "list.txt")
