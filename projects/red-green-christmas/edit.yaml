@@ -1,4 +1,4 @@
-# Red green Christmas nails — step-by-step reel (~26s, 9:16)
+# Red green Christmas nails — step-by-step reel (~27s, 9:16, all clips at real speed)
 # Source: Google Drive folder "Red grean Christmas Nails"
 # Fetch footage:  bash projects/red-green-christmas/fetch.sh
 # Render:         python3 factory/render.py projects/red-green-christmas/edit.yaml
@@ -29,9 +29,8 @@ segments:
 
   - note: step 2 red gel (application)
     clip: IMG_0620.mov
-    start: 36.0
-    end: 42.0
-    speed: 2.0
+    start: 37.0
+    end: 40.0
     text:
       - {style: label, text: "Step 2"}
       - {style: step, text: "Paint a deep red gel"}
@@ -39,34 +38,31 @@ segments:
   - note: step 2 red gel (glossy result)
     clip: IMG_0620.mov
     start: 46.5
-    end: 48.5
+    end: 48.0
     text:
       - {style: label, text: "Step 2"}
       - {style: step, text: "Paint a deep red gel"}
 
   - note: step 3 cat-eye gel on top
     clip: IMG_0622.mov
-    start: 3.5
-    end: 8.0
-    speed: 1.5
+    start: 4.0
+    end: 6.5
     text:
       - {style: label, text: "Step 3"}
       - {style: step, text: "Brush on cat-eye gel"}
 
   - note: step 4 magnet
     clip: IMG_0622.mov
-    start: 44.5
-    end: 50.5
-    speed: 2.0
+    start: 45.0
+    end: 48.0
     text:
       - {style: label, text: "Step 4"}
       - {style: step, text: "Pull the glow\nwith a magnet"}
 
   - note: step 5 cure
     clip: IMG_0623.mov
-    start: 1.0
-    end: 7.0
-    speed: 2.0
+    start: 2.0
+    end: 4.5
     text:
       - {style: label, text: "Step 5"}
       - {style: step, text: "Cure under the LED lamp"}
@@ -74,28 +70,33 @@ segments:
   - note: step 6 e-file clean-up
     clip: IMG_0624.mov
     start: 8.0
-    end: 12.0
-    speed: 1.5
+    end: 10.5
     text:
       - {style: label, text: "Step 6"}
       - {style: step, text: "Clean up the cuticle line"}
 
   - note: step 7 refine with file
     clip: IMG_0625.mov
-    start: 1.0
-    end: 5.0
-    speed: 1.5
+    start: 28.7
+    end: 31.0
     text:
       - {style: label, text: "Step 7"}
       - {style: step, text: "Refine with a file"}
 
-  - note: result (IMG_0622 2s-4s) + CTA
+  - note: result — thumb close-up (IMG_0622 2s-4s)
     clip: IMG_0622.mov
     start: 2.0
     end: 4.0
-    speed: 0.8
+    text:
+      - {style: title, text: "THE RESULT"}
+      - {style: accent, text: "Red with a green glow"}
+
+  - note: final — whole hand + CTA (loops back into the hook)
+    clip: IMG_0624.mov
+    start: 0.0
+    end: 3.0
     fade_out: 0.25
     text:
       - {style: title, text: "THE RESULT"}
       - {style: accent, text: "Red with a green glow"}
-      - {style: cta, text: "Save this for your December set", from: 0.4}
+      - {style: cta, text: "Save this for your December set", from: 0.3}
