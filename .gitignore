@@ -1,0 +1,5 @@
+# Raw footage and renders stay out of git (too large)
+sources/
+output/
+*.mov
+*.mp4
