@@ -1,4 +1,4 @@
-# Red green Christmas nails — step-by-step reel (~27s, 9:16, all clips at real speed)
+# Red green Christmas nails — step-by-step reel (~24s, 9:16, all clips at real speed)
 # Source: Google Drive folder "Red grean Christmas Nails"
 # Fetch footage:  bash projects/red-green-christmas/fetch.sh
 # Render:         python3 factory/render.py projects/red-green-christmas/edit.yaml
@@ -29,8 +29,8 @@ segments:
 
   - note: step 2 red gel (application)
     clip: IMG_0620.mov
-    start: 37.0
-    end: 40.0
+    start: 37.5
+    end: 39.0
     text:
       - {style: label, text: "Step 2"}
       - {style: step, text: "Paint a deep red gel"}
@@ -38,7 +38,7 @@ segments:
   - note: step 2 red gel (glossy result)
     clip: IMG_0620.mov
     start: 46.5
-    end: 48.0
+    end: 47.25
     text:
       - {style: label, text: "Step 2"}
       - {style: step, text: "Paint a deep red gel"}
@@ -91,12 +91,12 @@ segments:
       - {style: title, text: "THE RESULT"}
       - {style: accent, text: "Red with a green glow"}
 
-  - note: final — whole hand + CTA (loops back into the hook)
-    clip: IMG_0624.mov
-    start: 0.0
+  - note: final — whole hand in front of the tree + CTA (IMG_0626 1s-3s)
+    clip: IMG_0626.mov
+    start: 1.0
     end: 3.0
     fade_out: 0.25
     text:
       - {style: title, text: "THE RESULT"}
       - {style: accent, text: "Red with a green glow"}
-      - {style: cta, text: "Save this for your December set", from: 0.3}
+      - {style: cta, text: "Save this for your December set", from: 0.2}
